@@ -6,12 +6,12 @@ import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.registry.Registries;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -35,6 +35,7 @@ import org.joml.Matrix4fc;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -101,9 +102,9 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
             BlockAndTintGetter boundLevel = isSameDimension && entity.getLevel() instanceof BlockAndTintGetter clientLevel ? clientLevel : BlockAndTintGetter.EMPTY;
             try{
                 BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(boundState);
-                QuadEmitter emitter = state.boundBlockRenderState.setupMesh(IDENTITY_MATRIX, model.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT));
+                List<BlockStateModelPart> parts = state.boundBlockRenderState.setupModel(IDENTITY_MATRIX, model.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT));
                 RandomSource random = context.randomSource(boundState.getSeed(boundPos));
-                model.emitQuads(emitter, boundLevel, boundPos, boundState, random, _ -> false);
+                model.collectParts(random, parts);
             }catch(Exception e){
                 ERRORED_BLOCK_STATES.add(state.boundBlock);
                 Entangled.LOGGER.error("Encountered an exception whilst rendering block '{}'! Please report to Entangled!", boundState, e);

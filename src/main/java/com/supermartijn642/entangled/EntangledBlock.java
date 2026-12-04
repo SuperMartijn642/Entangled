@@ -21,8 +21,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -58,7 +58,7 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
     public static final EnumProperty<State> STATE_PROPERTY = EnumProperty.create("state", State.class);
 
     public EntangledBlock(){
-        super(true, BlockProperties.create().mapColor(MapColor.COLOR_BROWN).sound(SoundType.STONE).destroyTime(1).explosionResistance(2).noOcclusion());
+        super(true, BlockProperties.create().mapColor(MapColor.COLOR_BROWN).sound(BlockSoundSets.STONE).destroyTime(1).explosionResistance(2).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(STATE_PROPERTY, State.UNBOUND));
     }
 
