@@ -5,24 +5,20 @@ import com.mojang.math.Axis;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.registry.Registries;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.client.color.block.BlockTintSource;
+import com.supermartijn642.core.render.RenderUtils;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,12 +26,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -44,7 +37,6 @@ import java.util.Set;
 public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<EntangledBlockEntity,EntangledBlockEntityRenderer.State> {
 
     private static final AABB FULL_BLOCK_BOUNDS = new AABB(0, 0, 0, 1, 1, 1);
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f().identity();
 
     public static final TagKey<Block> BLACKLISTED_BLOCKS = TagKey.create(net.minecraft.core.registries.Registries.BLOCK, Identifier.fromNamespaceAndPath("entangled", "render_blacklist"));
     public static final TagKey<BlockEntityType<?>> BLACKLISTED_ENTITIES = TagKey.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("entangled", "render_blacklist"));
@@ -102,17 +94,11 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
             BlockAndTintGetter boundLevel = isSameDimension && entity.getLevel() instanceof BlockAndTintGetter clientLevel ? clientLevel : BlockAndTintGetter.EMPTY;
             try{
                 BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(boundState);
-                List<BlockStateModelPart> parts = state.boundBlockRenderState.setupModel(IDENTITY_MATRIX, model.hasMaterialFlag(boundLevel, boundPos, boundState, BakedQuad.FLAG_TRANSLUCENT));
-                RandomSource random = context.randomSource(boundState.getSeed(boundPos));
-                model.collectParts(boundLevel, boundPos, boundState, random, parts);
+                RenderUtils.setupBlockModel(state.boundBlockRenderState, model, boundLevel, boundPos, boundState, boundState.getSeed(boundPos));
             }catch(Exception e){
                 ERRORED_BLOCK_STATES.add(state.boundBlock);
                 Entangled.LOGGER.error("Encountered an exception whilst rendering block '{}'! Please report to Entangled!", boundState, e);
             }
-
-            IntList tintLayers = state.boundBlockRenderState.tintLayers();
-            for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(boundState))
-                tintLayers.add(tintSource.colorInWorld(boundState, boundLevel, boundPos));
         }else
             state.renderBlock = false;
 
