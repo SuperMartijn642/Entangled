@@ -102,12 +102,10 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
                     this.valid = this.isValidBlock(state);
                 sendUpdate = true;
             }
-        }else{
-            // If the chunk is not available, just check if the entity is still valid
-            if(this.boundBlockEntity != null && this.boundBlockEntity.isRemoved()){
-                this.boundBlockEntity = null;
-                sendUpdate = true;
-            }
+        }else if(this.boundBlockEntity != null && this.boundBlockEntity.isRemoved()){
+            // Unloading is temporary. Notifying neighbors here can reset pipe extraction settings.
+            // The loaded branch will notify them when the target returns.
+            this.boundBlockEntity = null;
         }
 
         // Update the surrounding blocks
