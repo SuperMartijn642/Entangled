@@ -62,7 +62,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         super(Entangled.tile, pos, state);
     }
 
-    private void updateBoundBlockData(boolean forceLoad){
+    private void updateBoundBlockData(){
         if(this.level == null || !this.bound || this.boundPos == null)
             return;
 
@@ -74,7 +74,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
             return;
 
         boolean sendUpdate = false;
-        if(forceLoad || chunkSource.getChunkNow(SectionPos.blockToSectionCoord(this.boundPos.getX()), SectionPos.blockToSectionCoord(this.boundPos.getZ())) != null){
+        if(chunkSource.getChunkNow(SectionPos.blockToSectionCoord(this.boundPos.getX()), SectionPos.blockToSectionCoord(this.boundPos.getZ())) != null){
             // Get the block and entity
             BlockState state = level.getBlockState(this.boundPos);
             BlockEntity entity = level.getBlockEntity(this.boundPos);
@@ -119,12 +119,8 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
 
     @Override
     public void update(){
-        boolean forceLoad = !this.level.isClientSide && (
-            this.boundBlockState == null
-                || (this.boundBlockEntity == null ? this.boundBlockState.hasBlockEntity() : this.boundBlockEntity.isRemoved())
-                || this.analogOutputSignal == -1
-        );
-        this.updateBoundBlockData(forceLoad);
+        // A removed block entity may just mean its chunk unloaded. Wait for it to become available again.
+        this.updateBoundBlockData();
         if(!this.level.isClientSide)
             this.checkQueriedCapabilities();
         if(!this.level.isClientSide && this.revalidate){
@@ -172,7 +168,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
             return LazyOptional.empty();
         if(this.isBoundAndValid() && this.callDepth < 10){
             if(this.boundBlockEntity == null ? this.boundBlockState == null || this.boundBlockState.hasBlockEntity() : this.boundBlockEntity.isRemoved())
-                this.updateBoundBlockData(false);
+                this.updateBoundBlockData();
             if(this.boundBlockEntity != null && !this.boundBlockEntity.isRemoved()){
                 this.callDepth++;
                 LazyOptional<T> value = this.boundBlockEntity.getCapability(capability);
@@ -190,7 +186,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
             return LazyOptional.empty();
         if(this.isBoundAndValid() && this.callDepth < 10){
             if(this.boundBlockEntity == null ? this.boundBlockState == null || this.boundBlockState.hasBlockEntity() : this.boundBlockEntity.isRemoved())
-                this.updateBoundBlockData(false);
+                this.updateBoundBlockData();
             if(this.boundBlockEntity != null && !this.boundBlockEntity.isRemoved()){
                 this.callDepth++;
                 LazyOptional<T> value = this.boundBlockEntity.getCapability(capability, facing);
