@@ -24,3 +24,6 @@ Binding two blocks:
  
  
  Visit the [CurseForge page](https://minecraft.curseforge.com/projects/entangled) for a quick download!
+
+### AI use
+Some bug fixes and features in this mod are made with the help of AI. Every change is reviewed by me before it is released.
