@@ -1,3 +1,8 @@
+### Entangled 1.3.22
+- Added French translations (thanks to programgames!)
+- Updated mod icon
+- Fixed Entangled blocks repeatedly loading the chunk of an unloaded target
+
 ### Entangled 1.3.21b
 - Fixed the mod loading with outdated versions of NeoForge instead of asking to update it
 
