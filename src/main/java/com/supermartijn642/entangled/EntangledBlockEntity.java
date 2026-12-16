@@ -22,6 +22,7 @@ import net.minecraftforge.common.util.LazyOptional;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -102,10 +103,8 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
             }
         }else{
             // If the chunk is not available, just check if the entity is still valid
-            if(this.boundBlockEntity != null && this.boundBlockEntity.isRemoved()){
+            if(this.boundBlockEntity != null && this.boundBlockEntity.isRemoved())
                 this.boundBlockEntity = null;
-                sendUpdate = true;
-            }
         }
 
         // Update the surrounding blocks
@@ -117,11 +116,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
 
     @Override
     public void update(){
-        boolean forceLoad = !this.level.isClientSide && (
-            this.boundBlockState == null
-                || (this.boundBlockEntity == null ? this.boundBlockState.hasBlockEntity() : this.boundBlockEntity.isRemoved())
-                || this.analogOutputSignal == -1
-        );
+        boolean forceLoad = !this.level.isClientSide && this.boundBlockState == null;
         this.updateBoundBlockData(forceLoad);
         if(!this.level.isClientSide)
             this.checkQueriedCapabilities();
@@ -238,6 +233,9 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         this.boundDimension = ResourceKey.create(Registries.DIMENSION, dimension);
         this.boundBlockState = null;
         this.boundBlockEntity = null;
+        Arrays.fill(this.redstoneSignal, 0);
+        Arrays.fill(this.directRedstoneSignal, 0);
+        this.analogOutputSignal = 0;
         this.queriedCapabilities.clear();
         this.updateStateAndNeighbors();
         this.dataChanged();
