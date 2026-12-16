@@ -1,3 +1,7 @@
+### Entangled 1.3.22
+- Added French translations (thanks to programgames!)
+- Fixed Entangled blocks repeatedly loading the chunk of an unloaded target
+
 ## Update to Minecraft 26.3
 
 ### Entangled 1.3.21a
