@@ -1,3 +1,7 @@
+### Entangled 1.3.22
+- Added French translations (thanks to programgames!)
+- Updated mod icon
+
 ### Entangled 1.3.21a
 - Fixed pipes next to Entangled Blocks staying disconnected when the bound block only becomes available later, e.g. Mekanism multiblocks after a restart
 
