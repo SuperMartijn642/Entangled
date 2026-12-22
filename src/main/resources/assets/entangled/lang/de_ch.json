@@ -1,4 +1,4 @@
 {
-  "block.entangled.block": "Verschränkungsblock",
-  "item.entangled.item": "Verstrickung Binder"
+  "entangled.block.block": "Verschränkungsblock",
+  "entangled.item.item": "Verstrickung Binder"
 }
