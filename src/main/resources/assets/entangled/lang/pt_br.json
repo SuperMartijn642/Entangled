@@ -1,6 +1,6 @@
 {
-  "block.entangled.block": "Bloco Emaranhado",
-  "item.entangled.item": "Aglutinante emaranhado",
+  "entangled.block.block": "Bloco Emaranhado",
+  "entangled.item.item": "Aglutinante emaranhado",
   "entangled.entangled_block.info.ranged_same_dimension": "Pode ser vinculado a blocos na mesma dimensão até %d blocos de distância",
   "entangled.entangled_block.info.infinite_same_dimension": "Pode ser vinculado a blocos na mesma dimensão",
   "entangled.entangled_block.info.ranged_other_dimension": "Pode ser vinculado a blocos de até %d blocos de distância ou a blocos em outras dimensões",
