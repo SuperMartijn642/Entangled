@@ -93,7 +93,8 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
                 state.boundBlockTinting = ClientUtils.getMinecraft().getBlockColors().getColor(boundState, entity.getLevel(), entity.getBoundBlockPos(), 0);
             else
                 state.boundBlockTinting = -1;
-        }
+        }else
+            state.boundBlock = null;
         state.boundPos = entity.getBoundBlockPos();
 
         // Add bounding box
@@ -103,7 +104,8 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
                 state.boundBlockBounds = shape.bounds();
             else
                 state.boundBlockBounds = FULL_BLOCK_BOUNDS;
-        }
+        }else
+            state.boundBlockBounds = null;
     }
 
     @Override
