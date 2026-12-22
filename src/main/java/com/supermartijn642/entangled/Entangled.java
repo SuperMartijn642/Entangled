@@ -56,5 +56,6 @@ public class Entangled implements ModInitializer {
         handler.addGenerator(EntangledLootTableGenerator::new);
         handler.addGenerator(EntangledRecipeGenerator::new);
         handler.addGenerator(EntangledTagGenerator::new);
+        handler.addGenerator(EntangledAtlasSourceGenerator::new);
     }
 }
