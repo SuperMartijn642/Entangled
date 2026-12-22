@@ -40,9 +40,9 @@ import java.util.function.Consumer;
  */
 public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
 
-    public static boolean canBindTo(Identifier blockDimension, BlockPos blockPosition, Identifier targetDimension, BlockPos targetPosition){
-        // Validate dimension exists
-        if(CommonUtils.getLevel(ResourceKey.create(Registries.DIMENSION, targetDimension)) == null)
+    public static boolean canBindTo(boolean isClientSide, Identifier blockDimension, BlockPos blockPosition, Identifier targetDimension, BlockPos targetPosition){
+        // Validate dimension exists, only the server knows which levels exist
+        if(!isClientSide && CommonUtils.getLevel(ResourceKey.create(Registries.DIMENSION, targetDimension)) == null)
             return false;
         // Check dimension
         if(!blockDimension.equals(targetDimension))
@@ -79,7 +79,7 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
                 if(EntangledBinderItem.isBound(stack)){
                     Identifier targetDimension = EntangledBinderItem.getBoundDimension(stack);
                     BlockPos targetPos = EntangledBinderItem.getBoundPosition(stack);
-                    if(canBindTo(level.dimension().identifier(), pos, targetDimension, targetPos)){
+                    if(canBindTo(false, level.dimension().identifier(), pos, targetDimension, targetPos)){
                         ((EntangledBlockEntity)entity).bind(targetPos, targetDimension);
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_block.bind").color(ChatFormatting.YELLOW).get(), true);
                     }else if(CommonUtils.getLevel(ResourceKey.create(Registries.DIMENSION, targetDimension)) == null)
@@ -142,10 +142,11 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
             BlockPos placePos = context.getClickedPos();
             Identifier targetDimension = Identifier.parse(compound.getStringOr("dimension", ""));
             BlockPos targetPos = new BlockPos(compound.getIntOr("boundx", 0), compound.getIntOr("boundy", 0), compound.getIntOr("boundz", 0));
-            if(!canBindTo(placeDimension, placePos, targetDimension, targetPos)){
+            boolean isClientSide = context.getLevel().isClientSide();
+            if(!canBindTo(isClientSide, placeDimension, placePos, targetDimension, targetPos)){
                 Player player = context.getPlayer();
                 if(player != null){
-                    if(CommonUtils.getLevel(ResourceKey.create(Registries.DIMENSION, targetDimension)) == null)
+                    if(!isClientSide && CommonUtils.getLevel(ResourceKey.create(Registries.DIMENSION, targetDimension)) == null)
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_binder.unknown_dimension", targetDimension).color(ChatFormatting.RED).get(), true);
                     else if(!placeDimension.equals(targetDimension) && !EntangledConfig.allowDimensional.get())
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_block.wrong_dimension").color(ChatFormatting.RED).get(), true);
