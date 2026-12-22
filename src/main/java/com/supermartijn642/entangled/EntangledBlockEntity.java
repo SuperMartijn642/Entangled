@@ -25,6 +25,7 @@ import net.minecraftforge.common.util.LazyOptional;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -67,15 +68,13 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         if(this.level == null || !this.bound || this.boundPos == null)
             return;
 
-        World level = this.getBoundDimension();
-        if(level == null)
-            return;
-        AbstractChunkProvider chunkSource = level.getChunkSource();
+        AbstractChunkProvider chunkSource = this.level.getChunkSource();
         if(chunkSource instanceof ServerChunkProvider && ((ServerChunkProvider)chunkSource).mainThread != Thread.currentThread())
             return;
 
+        World level = this.getBoundDimension();
         boolean sendUpdate = false;
-        if(forceLoad || chunkSource.getChunkNow(SectionPos.blockToSectionCoord(this.boundPos.getX()), SectionPos.blockToSectionCoord(this.boundPos.getZ())) != null){
+        if(level != null && (forceLoad || this.isBoundChunkLoaded(level))){
             // Get the block and entity
             BlockState state = level.getBlockState(this.boundPos);
             TileEntity entity = level.getBlockEntity(this.boundPos);
@@ -103,12 +102,10 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
                     this.valid = this.isValidBlock(state);
                 sendUpdate = true;
             }
-        }else{
-            // If the chunk is not available, just check if the entity is still valid
-            if(this.boundBlockEntity != null && this.boundBlockEntity.isRemoved()){
-                this.boundBlockEntity = null;
-                sendUpdate = true;
-            }
+        }else if(this.boundBlockEntity != null){
+            // The entity has already been saved when its chunk is unloaded, so it can't be used anymore
+            this.boundBlockEntity = null;
+            this.notifyLoadedNeighbors();
         }
 
         // Update the surrounding blocks
@@ -118,13 +115,22 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         }
     }
 
+    private boolean isBoundChunkLoaded(World level){
+        return level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(this.boundPos.getX()), SectionPos.blockToSectionCoord(this.boundPos.getZ())) != null;
+    }
+
+    private boolean isBoundBlockEntityOutdated(){
+        if(this.boundBlockEntity == null)
+            return this.boundBlockState == null || this.boundBlockState.hasTileEntity();
+        if(this.boundBlockEntity.isRemoved())
+            return true;
+        World level = this.getBoundDimension();
+        return level == null || !this.isBoundChunkLoaded(level) || level.getBlockEntity(this.boundPos) != this.boundBlockEntity;
+    }
+
     @Override
     public void update(){
-        boolean forceLoad = !this.level.isClientSide && (
-            this.boundBlockState == null
-                || (this.boundBlockEntity == null ? this.boundBlockState.hasTileEntity() : this.boundBlockEntity.isRemoved())
-                || this.analogOutputSignal == -1
-        );
+        boolean forceLoad = !this.level.isClientSide && this.boundBlockState == null;
         this.updateBoundBlockData(forceLoad);
         if(!this.level.isClientSide)
             this.checkQueriedCapabilities();
@@ -172,7 +178,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         if(!this.isValidCapability(capability))
             return LazyOptional.empty();
         if(this.isBoundAndValid() && this.callDepth < 10){
-            if(this.boundBlockEntity == null ? this.boundBlockState == null || this.boundBlockState.hasTileEntity() : this.boundBlockEntity.isRemoved())
+            if(this.isBoundBlockEntityOutdated())
                 this.updateBoundBlockData(false);
             if(this.boundBlockEntity != null && !this.boundBlockEntity.isRemoved()){
                 this.callDepth++;
@@ -190,7 +196,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         if(!this.isValidCapability(capability))
             return LazyOptional.empty();
         if(this.isBoundAndValid() && this.callDepth < 10){
-            if(this.boundBlockEntity == null ? this.boundBlockState == null || this.boundBlockState.hasTileEntity() : this.boundBlockEntity.isRemoved())
+            if(this.isBoundBlockEntityOutdated())
                 this.updateBoundBlockData(false);
             if(this.boundBlockEntity != null && !this.boundBlockEntity.isRemoved()){
                 this.callDepth++;
@@ -241,6 +247,9 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         this.boundDimension = RegistryKey.create(Registry.DIMENSION_REGISTRY, dimension);
         this.boundBlockState = null;
         this.boundBlockEntity = null;
+        Arrays.fill(this.redstoneSignal, 0);
+        Arrays.fill(this.directRedstoneSignal, 0);
+        this.analogOutputSignal = 0;
         this.queriedCapabilities.clear();
         this.updateStateAndNeighbors();
         this.dataChanged();
@@ -267,6 +276,17 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         else{
             this.level.updateNeighbourForOutputSignal(this.worldPosition, this.getBlockState().getBlock());
             this.level.updateNeighborsAt(this.getBlockPos(), this.getBlockState().getBlock());
+        }
+    }
+
+    private void notifyLoadedNeighbors(){
+        if(this.level.isClientSide)
+            return;
+        // Neighbors may be in the unloaded chunk, notifying those would load it again
+        for(Direction direction : Direction.values()){
+            BlockPos neighborPos = this.worldPosition.relative(direction);
+            if(this.level.isLoaded(neighborPos))
+                this.level.neighborChanged(neighborPos, this.getBlockState().getBlock(), this.worldPosition);
         }
     }
 
