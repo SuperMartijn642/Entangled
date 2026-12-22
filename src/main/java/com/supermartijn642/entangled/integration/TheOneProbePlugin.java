@@ -9,8 +9,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
+import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.fml.common.event.FMLInterModComms;
 
 import java.util.function.Function;
@@ -50,10 +50,11 @@ public class TheOneProbePlugin {
                         String x = TextStyleClass.WARNING.toString() + boundPos.getX() + TextStyleClass.INFO;
                         String y = TextStyleClass.WARNING.toString() + boundPos.getY() + TextStyleClass.INFO;
                         String z = TextStyleClass.WARNING.toString() + boundPos.getZ() + TextStyleClass.INFO;
-                        if(((EntangledBlockEntity)tile).getBoundDimensionIdentifier() == world.provider.getDimension())
+                        int boundDimension = ((EntangledBlockEntity)tile).getBoundDimensionIdentifier();
+                        if(boundDimension == world.provider.getDimension())
                             probeInfo.vertical().text(TextComponents.translation("entangled.waila.bound_same_dimension", boundBlock, x, y, z).format());
                         else{
-                            String dimension = TextStyleClass.WARNING + TextComponents.dimension(DimensionType.getById(((EntangledBlockEntity)tile).getBoundDimensionIdentifier())).format() + TextStyleClass.INFO;
+                            String dimension = TextStyleClass.WARNING + (DimensionManager.isDimensionRegistered(boundDimension) ? TextComponents.dimension(DimensionManager.getProviderType(boundDimension)) : TextComponents.number(boundDimension)).format() + TextStyleClass.INFO;
                             probeInfo.text(TextComponents.translation("entangled.waila.bound_other_dimension", boundBlock, x, y, z, dimension).format());
                         }
                         if(!((EntangledBlockEntity)tile).isBoundAndValid())
@@ -68,10 +69,11 @@ public class TheOneProbePlugin {
                         String x = TextStyleClass.WARNING.toString() + boundPos.getX() + TextStyleClass.INFO;
                         String y = TextStyleClass.WARNING.toString() + boundPos.getY() + TextStyleClass.INFO;
                         String z = TextStyleClass.WARNING.toString() + boundPos.getZ() + TextStyleClass.INFO;
-                        if(((EntangledBlockEntity)tile).getBoundDimensionIdentifier() == world.provider.getDimension())
+                        int boundDimension = ((EntangledBlockEntity)tile).getBoundDimensionIdentifier();
+                        if(boundDimension == world.provider.getDimension())
                             probeInfo.vertical().text(String.format("Bound to %1$s at (%2$s, %3$s, %4$s)", boundBlock, x, y, z));
                         else{
-                            String dimension = TextStyleClass.WARNING + TextComponents.dimension(DimensionType.getById(((EntangledBlockEntity)tile).getBoundDimensionIdentifier())).format() + TextStyleClass.INFO;
+                            String dimension = TextStyleClass.WARNING + (DimensionManager.isDimensionRegistered(boundDimension) ? TextComponents.dimension(DimensionManager.getProviderType(boundDimension)) : TextComponents.number(boundDimension)).format() + TextStyleClass.INFO;
                             probeInfo.text(String.format("Bound to %1$s in the %5$s at (%2$s, %3$s, %4$s)", boundBlock, x, y, z, dimension));
                         }
                         if(!((EntangledBlockEntity)tile).isBoundAndValid())
