@@ -7,6 +7,7 @@ import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -38,7 +39,8 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
         if(!entity.isBound())
             return;
 
-        BlockEntity boundTile = entity.getLevel().dimension() == entity.getBoundDimensionIdentifier() ? entity.getLevel().getBlockEntity(entity.getBoundBlockPos()) : null;
+        boolean isSameDimension = entity.getLevel().dimension() == entity.getBoundDimensionIdentifier();
+        BlockEntity boundTile = isSameDimension ? entity.getLevel().getBlockEntity(entity.getBoundBlockPos()) : null;
         BlockState boundState = entity.getBoundBlockState();
 
         boolean renderTile = boundTile != null
@@ -50,8 +52,8 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
 
         // get the bounding box
         AABB bounds = new AABB(0, 0, 0, 1, 1, 1);
-        if(renderBlock && entity.getLevel().dimension() == entity.getBoundDimensionIdentifier()){
-            VoxelShape shape = boundState.getOcclusionShape();
+        if(renderBlock){
+            VoxelShape shape = boundState.getShape(isSameDimension ? entity.getLevel() : EmptyBlockGetter.INSTANCE, entity.getBoundBlockPos());
             if(!shape.isEmpty())
                 bounds = shape.bounds();
         }
