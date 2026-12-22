@@ -103,7 +103,7 @@ public class EntangledClient {
         BlockEntity entity = level.getBlockEntity(pos);
         if(entity instanceof EntangledBlockEntity && ((EntangledBlockEntity)entity).isBound() && ((EntangledBlockEntity)entity).getBoundDimensionIdentifier() == level.dimension()){
             BlockPos boundPos = ((EntangledBlockEntity)entity).getBoundBlockPos();
-            VoxelShape shape = level.getBlockState(boundPos).getOcclusionShape();
+            VoxelShape shape = level.getBlockState(boundPos).getShape(level, boundPos);
             if(!shape.isEmpty()){
                 state.shouldRender = true;
                 state.pos = boundPos;
