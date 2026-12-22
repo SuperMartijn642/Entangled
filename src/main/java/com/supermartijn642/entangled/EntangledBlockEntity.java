@@ -2,10 +2,7 @@ package com.supermartijn642.entangled;
 
 import com.supermartijn642.core.block.BaseBlockEntity;
 import com.supermartijn642.core.block.TickableBlockEntity;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.SectionPos;
+import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -24,6 +21,8 @@ import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Created 2/6/2020 by SuperMartijn642
@@ -31,6 +30,8 @@ import java.util.Arrays;
 public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlockEntity {
 
     public static final TagKey<Block> BLACKLISTED_BLOCKS = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("entangled", "invalid_targets"));
+    // Positions whose capability listeners are currently being called, to prevent entangled blocks which are bound to each other from endlessly invalidating each other
+    private static final Set<GlobalPos> INVALIDATING_POSITIONS = new HashSet<>();
 
     /**
      * Whether the block is bound to a position
@@ -68,6 +69,8 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
             return;
 
         if(this.capabilityListener == null && level instanceof ServerLevel){
+            GlobalPos targetPos = GlobalPos.of(level.dimension(), this.boundPos);
+            GlobalPos ownPos = GlobalPos.of(this.level.dimension(), this.worldPosition);
             this.capabilityListener = new ICapabilityInvalidationListener() {
                 @Override
                 public boolean onInvalidate(){
@@ -77,7 +80,14 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
                         EntangledBlockEntity.this.capabilityListener = null;
                         return false;
                     }
-                    EntangledBlockEntity.this.invalidateCapabilities();
+                    if(!INVALIDATING_POSITIONS.add(targetPos))
+                        return true;
+                    try{
+                        if(!INVALIDATING_POSITIONS.contains(ownPos))
+                            EntangledBlockEntity.this.invalidateCapabilities();
+                    }finally{
+                        INVALIDATING_POSITIONS.remove(targetPos);
+                    }
                     return true;
                 }
             };
