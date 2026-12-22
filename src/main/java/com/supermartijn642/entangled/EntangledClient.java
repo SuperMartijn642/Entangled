@@ -66,8 +66,9 @@ public class EntangledClient implements ClientModInitializer {
                 e.getPoseStack().translate(-camera.x, -camera.y, -camera.z);
                 e.getPoseStack().translate(pos.getX(), pos.getY(), pos.getZ());
 
-                RenderUtils.renderShape(e.getPoseStack(), world.getBlockState(pos).getOcclusionShape(), 86 / 255f, 0 / 255f, 156 / 255f, false);
-                RenderUtils.renderShapeSides(e.getPoseStack(), world.getBlockState(pos).getOcclusionShape(), 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
+                VoxelShape shape = world.getBlockState(pos).getShape(world, pos);
+                RenderUtils.renderShape(e.getPoseStack(), shape, 86 / 255f, 0 / 255f, 156 / 255f, false);
+                RenderUtils.renderShapeSides(e.getPoseStack(), shape, 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
 
                 e.getPoseStack().popPose();
             }
@@ -81,8 +82,9 @@ public class EntangledClient implements ClientModInitializer {
                 e.getPoseStack().translate(-camera.x, -camera.y, -camera.z);
                 e.getPoseStack().translate(pos.getX(), pos.getY(), pos.getZ());
 
-                RenderUtils.renderShape(e.getPoseStack(), world.getBlockState(pos).getOcclusionShape(), 235 / 255f, 210 / 255f, 52 / 255f, false);
-                RenderUtils.renderShapeSides(e.getPoseStack(), world.getBlockState(pos).getOcclusionShape(), 235 / 255f, 210 / 255f, 52 / 255f, 30 / 255f, false);
+                VoxelShape shape = world.getBlockState(pos).getShape(world, pos);
+                RenderUtils.renderShape(e.getPoseStack(), shape, 235 / 255f, 210 / 255f, 52 / 255f, false);
+                RenderUtils.renderShapeSides(e.getPoseStack(), shape, 235 / 255f, 210 / 255f, 52 / 255f, 30 / 255f, false);
 
                 e.getPoseStack().popPose();
             }
@@ -106,7 +108,7 @@ public class EntangledClient implements ClientModInitializer {
             BlockEntity entity = level.getBlockEntity(pos);
             if(entity instanceof EntangledBlockEntity && ((EntangledBlockEntity)entity).isBound() && ((EntangledBlockEntity)entity).getBoundDimensionIdentifier() == level.dimension()){
                 BlockPos boundPos = ((EntangledBlockEntity)entity).getBoundBlockPos();
-                VoxelShape shape = level.getBlockState(boundPos).getOcclusionShape();
+                VoxelShape shape = level.getBlockState(boundPos).getShape(level, boundPos);
                 if(!shape.isEmpty()){
                     state.shouldRender = true;
                     state.pos = boundPos;
