@@ -40,10 +40,10 @@ import java.util.function.Consumer;
  */
 public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
 
-    public static boolean canBindTo(ResourceLocation blockDimension, BlockPos blockPosition, ResourceLocation targetDimension, BlockPos targetPosition){
-        // Validate dimension exists
+    public static boolean canBindTo(boolean isClientSide, ResourceLocation blockDimension, BlockPos blockPosition, ResourceLocation targetDimension, BlockPos targetPosition){
+        // Validate dimension exists, only the server knows which levels exist
         DimensionType targetDimensionType = DimensionType.getByName(targetDimension);
-        if(targetDimensionType == null || CommonUtils.getLevel(targetDimensionType) == null)
+        if(!isClientSide && (targetDimensionType == null || CommonUtils.getLevel(targetDimensionType) == null))
             return false;
         // Check dimension
         if(!blockDimension.equals(targetDimension))
@@ -80,7 +80,7 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
                 if(EntangledBinderItem.isBound(stack)){
                     ResourceLocation targetDimension = EntangledBinderItem.getBoundDimension(stack);
                     BlockPos targetPos = EntangledBinderItem.getBoundPosition(stack);
-                    if(canBindTo(DimensionType.getName(level.getDimension().getType()), pos, targetDimension, targetPos)){
+                    if(canBindTo(false, DimensionType.getName(level.getDimension().getType()), pos, targetDimension, targetPos)){
                         ((EntangledBlockEntity)entity).bind(targetPos, targetDimension);
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_block.bind").color(TextFormatting.YELLOW).get(), true);
                     }else if(DimensionType.getByName(targetDimension) == null || CommonUtils.getLevel(DimensionType.getByName(targetDimension)) == null)
@@ -143,10 +143,11 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
             BlockPos placePos = context.getClickedPos();
             ResourceLocation targetDimension = new ResourceLocation(compound.getString("dimension"));
             BlockPos targetPos = new BlockPos(compound.getInt("boundx"), compound.getInt("boundy"), compound.getInt("boundz"));
-            if(!canBindTo(placeDimension, placePos, targetDimension, targetPos)){
+            boolean isClientSide = context.getLevel().isClientSide;
+            if(!canBindTo(isClientSide, placeDimension, placePos, targetDimension, targetPos)){
                 PlayerEntity player = context.getPlayer();
                 if(player != null){
-                    if(DimensionType.getByName(targetDimension) == null || CommonUtils.getLevel(DimensionType.getByName(targetDimension)) == null)
+                    if(!isClientSide && (DimensionType.getByName(targetDimension) == null || CommonUtils.getLevel(DimensionType.getByName(targetDimension)) == null))
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_binder.unknown_dimension", targetDimension).color(TextFormatting.RED).get(), true);
                     else if(!placeDimension.equals(targetDimension) && !EntangledConfig.allowDimensional.get())
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_block.wrong_dimension").color(TextFormatting.RED).get(), true);
