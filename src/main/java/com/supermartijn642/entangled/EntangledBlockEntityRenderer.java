@@ -158,6 +158,7 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
             poseStack.scale(0.55f, 0.55f, 0.55f);
             poseStack.translate(-0.5, -0.5, -0.5);
         }
+        PoseStack.Pose pose = poseStack.last();
 
         // Render block
         if(state.renderBlock){
@@ -182,10 +183,17 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
             }catch(Exception e){
                 ERRORED_BLOCK_ENTITIES.add(state.boundEntityType);
                 Entangled.LOGGER.error("Encountered an exception whilst rendering block entity '{}'! Please report to Entangled!", Registries.BLOCK_ENTITY_TYPES.getIdentifier(state.boundEntityType), e);
+                restorePoseStack(poseStack, pose);
             }
         }
 
         poseStack.popPose();
+    }
+
+    private static void restorePoseStack(PoseStack poseStack, PoseStack.Pose pose){
+        // The renderer may have failed between pushing and popping a pose
+        while(poseStack.last() != pose)
+            poseStack.popPose();
     }
 
     public static class State {
