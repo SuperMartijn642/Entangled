@@ -12,6 +12,7 @@ import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
 import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.model.IBakedModel;
 import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
@@ -28,6 +29,7 @@ import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.model.data.EmptyModelData;
 import net.minecraftforge.client.model.data.IModelData;
+import org.lwjgl.opengl.GL11;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -102,11 +104,13 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
         if(renderTile){
             if(!(boundTile instanceof EntangledBlockEntity) || depth < 10){
                 depth++;
+                int matrixDepth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
                 try{
                     TileEntityRendererDispatcher.instance.render(boundTile, 0, 0, 0, partialTicks);
                 }catch(Exception e){
                     ERRORED_BLOCK_ENTITIES.add(boundTile.getType());
                     Entangled.LOGGER.error("Encountered an exception whilst rendering block entity '" + Registries.BLOCK_ENTITY_TYPES.getIdentifier(boundTile.getType()) + "'! Please report to Entangled!", e);
+                    restoreRenderState(matrixDepth);
                 }
                 depth--;
             }
@@ -117,16 +121,18 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
                 for(BlockRenderLayer layer : BlockRenderLayer.values()){
                     if(boundState.getBlock().canRenderInLayer(boundState, layer)){
                         BufferBuilder buffer = BLOCK_RENDER_CONFIGURATION.begin();
-                        buffer.offset(0, -1000, 0);
+                        try{
+                            buffer.offset(0, -1000, 0);
 
-                        ForgeHooksClient.setRenderLayer(layer);
-                        BlockRendererDispatcher blockRenderer = ClientUtils.getBlockRenderer();
-                        IModelData data = blockRenderer.getBlockModel(boundState).getModelData(entity.getLevel(), entity.getBlockPos(), boundState, EmptyModelData.INSTANCE);
-                        IBakedModel model = blockRenderer.getBlockModel(boundState);
-                        blockRenderer.getModelRenderer().renderModel(entity.getLevel(), model, boundState, new BlockPos(0, 1000, 0), buffer, false, new Random(), 0, data);
-
-                        buffer.offset(0, 0, 0);
-                        BLOCK_RENDER_CONFIGURATION.end();
+                            ForgeHooksClient.setRenderLayer(layer);
+                            BlockRendererDispatcher blockRenderer = ClientUtils.getBlockRenderer();
+                            IModelData data = blockRenderer.getBlockModel(boundState).getModelData(entity.getLevel(), entity.getBlockPos(), boundState, EmptyModelData.INSTANCE);
+                            IBakedModel model = blockRenderer.getBlockModel(boundState);
+                            blockRenderer.getModelRenderer().renderModel(entity.getLevel(), model, boundState, new BlockPos(0, 1000, 0), buffer, false, new Random(), 0, data);
+                        }finally{
+                            buffer.offset(0, 0, 0);
+                            BLOCK_RENDER_CONFIGURATION.end();
+                        }
                     }
                 }
             }catch(Exception e){
@@ -137,5 +143,20 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
         }
 
         GlStateManager.popMatrix();
+    }
+
+    private static void restoreRenderState(int matrixDepth){
+        // The renderer may have failed between pushing and popping a matrix
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+        for(int i = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH); i > matrixDepth; i--)
+            GlStateManager.popMatrix();
+
+        // The renderer may have failed while building the buffer
+        BufferBuilder buffer = Tessellator.getInstance().getBuilder();
+        buffer.offset(0, 0, 0);
+        try{
+            buffer.end();
+        }catch(IllegalStateException ignore){
+        }
     }
 }
