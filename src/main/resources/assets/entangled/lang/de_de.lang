@@ -1,2 +1,2 @@
-tile.entangled:block.name=Verschränkungsblock
-item.entangled:item.name=Verstrickung Binder
+entangled.block.block=Verschränkungsblock
+entangled.item.item=Verstrickung Binder

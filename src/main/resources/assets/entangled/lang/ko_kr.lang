@@ -1,5 +1,5 @@
-tile.entangled.block.name=얽힌 블록
-item.entangled.item.name=얽힌 바인더
+entangled.block.block=얽힌 블록
+entangled.item.item=얽힌 바인더
 entangled.entangled_block.info.ranged_same_dimension=최대 %d 블록 떨어진 동일한 차원의 블록에 바인딩할 수 있습니다.
 entangled.entangled_block.info.infinite_same_dimension=동일한 차원의 블록에 바인딩할 수 있습니다.
 entangled.entangled_block.info.ranged_other_dimension=최대 %d 블록 떨어진 블록 또는 다른 차원의 블록에 바인딩할 수 있습니다.
