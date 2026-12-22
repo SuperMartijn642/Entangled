@@ -112,7 +112,7 @@ public class EntangledClient {
     private static boolean onBlockHighlightDraw(BlockOutlineRenderState outlineRenderState, MultiBufferSource.BufferSource bufferSource, PoseStack poseStack, boolean translucentPass, LevelRenderState levelRenderState){
         BlockHighlightState state = levelRenderState.getRenderData(BLOCK_HIGHLIGHT_DATA);
         if(state == null || !state.shouldRender)
-            return true;
+            return false;
 
         POSE_STACK.pushPose();
         Vec3 playerPos = levelRenderState.cameraRenderState.pos;
@@ -123,7 +123,7 @@ public class EntangledClient {
         RenderUtils.renderShapeSides(POSE_STACK, state.shape, 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
 
         POSE_STACK.popPose();
-        return true;
+        return false;
     }
 
     private static class BlockHighlightState {
