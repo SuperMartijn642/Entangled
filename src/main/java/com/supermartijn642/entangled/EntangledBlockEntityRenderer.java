@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -118,7 +119,7 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
 
         // Add bounding box
         if(renderBlock){
-            VoxelShape shape = boundState.getOcclusionShape();
+            VoxelShape shape = boundState.getShape(isSameDimension ? entity.getLevel() : EmptyBlockGetter.INSTANCE, boundPos);
             if(!shape.isEmpty())
                 state.boundBlockBounds = shape.bounds();
             else
