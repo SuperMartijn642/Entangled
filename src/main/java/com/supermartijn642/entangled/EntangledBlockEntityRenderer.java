@@ -123,7 +123,8 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
                 state.boundBlockBounds = shape.bounds();
             else
                 state.boundBlockBounds = FULL_BLOCK_BOUNDS;
-        }
+        }else
+            state.boundBlockBounds = null;
     }
 
     @Override
