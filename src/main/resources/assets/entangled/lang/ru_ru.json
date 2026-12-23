@@ -22,5 +22,5 @@
   "entangled.waila.bound_other_dimension": "Привязан к %1$s в %5$s на (%2$d, %3$d, %4$d)",
   "entangled.waila.unbound": "Отвязан",
   "entangled.waila.invalid_block": "Неверный блок '%s'!",
-  "config.jade.plugin_entangled.entangled_block_component": "Entangled Block"
+  "config.jade.plugin_entangled.entangled_block_component": "Запутанный блок"
 }
