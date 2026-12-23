@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
@@ -157,12 +156,11 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
 
         // Render block
         if(state.renderBlock){
-            ModelFeatureRenderer.CrumblingOverlay breakingOverlay = context.breakingOverlay();
             state.boundBlockRenderState.submit(
                 poseStack,
                 output,
                 context.packedLight(),
-                breakingOverlay == null ? OverlayTexture.NO_OVERLAY : breakingOverlay.progress(),
+                OverlayTexture.NO_OVERLAY,
                 0
             );
         }
