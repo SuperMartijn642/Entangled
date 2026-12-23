@@ -22,8 +22,8 @@ public class EntangledRecipeGenerator extends RecipeGenerator {
             .pattern("BCB")
             .pattern("ABA")
             .input('A', Tags.Items.ENDER_PEARLS)
-            .input('B', Tags.Items.OBSIDIANS)
-            .input('C', Tags.Items.CHESTS_WOODEN)
+            .input('B', Tags.BlockItems.OBSIDIANS.item())
+            .input('C', Tags.BlockItems.CHESTS_WOODEN.item())
             .unlockedBy(Tags.Items.ENDER_PEARLS);
         this.shapeless("entangled_clear_nbt", Entangled.block)
             .input(Entangled.block)
@@ -36,7 +36,7 @@ public class EntangledRecipeGenerator extends RecipeGenerator {
             .pattern("C  ")
             .input('A', Tags.Items.ENDER_PEARLS)
             .input('B', Tags.Items.GEMS_DIAMOND)
-            .input('C', Tags.Items.OBSIDIANS)
+            .input('C', Tags.BlockItems.OBSIDIANS.item())
             .unlockedBy(Tags.Items.ENDER_PEARLS);
     }
 }
