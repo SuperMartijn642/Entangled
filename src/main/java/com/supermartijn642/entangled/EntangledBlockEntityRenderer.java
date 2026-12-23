@@ -97,7 +97,7 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
                 BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(boundState);
                 RenderUtils.setupBlockModel(state.boundBlockRenderState, model, boundLevel, boundPos, boundState, boundState.getSeed(boundPos));
             }catch(Exception e){
-                ERRORED_BLOCK_STATES.add(state.boundBlock);
+                ERRORED_BLOCK_STATES.add(boundState);
                 Entangled.LOGGER.error("Encountered an exception whilst rendering block '{}'! Please report to Entangled!", boundState, e);
             }
         }else
@@ -181,7 +181,6 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
     public static class State {
 
         public boolean isBound;
-        public BlockState boundBlock;
         public boolean renderBlock;
         public final BlockModelRenderState boundBlockRenderState = new BlockModelRenderState();
         public AABB boundBlockBounds;
