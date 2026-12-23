@@ -191,6 +191,16 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
         return entity instanceof EntangledBlockEntity ? ((EntangledBlockEntity)entity).getDirectRedstoneSignal(direction) : 0;
     }
 
+    @Override
+    public void neighborChanged(BlockState state, World level, BlockPos pos, Block block, BlockPos neighborPos, boolean isMoving){
+        super.neighborChanged(state, level, pos, block, neighborPos, isMoving);
+        if(!level.isClientSide){
+            TileEntity entity = level.getBlockEntity(pos);
+            if(entity instanceof EntangledBlockEntity)
+                ((EntangledBlockEntity)entity).markInputSignalChanged();
+        }
+    }
+
     public enum State implements IStringSerializable {
         UNBOUND,
         BOUND_VALID,
