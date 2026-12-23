@@ -1,3 +1,17 @@
+### Entangled 1.4.0
+- Entangled blocks now pass redstone signals to the bound block, can be disabled in the config
+- Fixed mod accepting Minecraft 1.18 and 1.18.1, leading to a crash
+- Fixed Russian tooltips showing placeholders instead of values
+- Fixed block and item names not being translated in German, Dutch, Korean, and Brazilian Portuguese
+- Fixed placing bound entangled blocks on a server showing unknown dimension message
+- Fixed possible crash when other mods access an entangled block right after it is loaded
+- Fixed invalid blocks sometimes still being accessible through entangled blocks
+- Fixed crash when the block inside an entangled block fails to render
+- Fixed missing Korean and Brazilian Portuguese translations
+- Fixed unknown dimension message not showing on servers
+- Fixed incorrect Brazilian Portuguese messages when binding and unbinding entangled blocks
+- Fixed bound block highlight being offset when far from the world's origin
+
 ### Entangled 1.3.22
 - Added French translations (thanks to programgames!)
 - Updated mod icon
