@@ -19,6 +19,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.AbstractChunkProvider;
 import net.minecraft.world.server.ServerChunkProvider;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.LazyOptional;
@@ -52,6 +53,11 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
     private final int[] redstoneSignal = new int[]{0, 0, 0, 0, 0, 0};
     private final int[] directRedstoneSignal = new int[]{0, 0, 0, 0, 0, 0};
     private int analogOutputSignal = -1;
+    /**
+     * Last read redstone signal from the neighbors, only read again when a neighbor changed
+     */
+    private int inputSignal = 0;
+    private boolean inputSignalChanged = true;
     // Surrounding blocks get updated in the next tick, as the bound block data may be updated in the middle of another mod's capability query
     private boolean boundDataChanged = false;
     private boolean boundEntityUnloaded = false;
@@ -147,6 +153,23 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
             }
             this.revalidate = false;
         }
+        if(!this.level.isClientSide && EntangledConfig.forwardRedstone.get())
+            this.forwardRedstoneSignal();
+    }
+
+    private void forwardRedstoneSignal(){
+        if(!this.isBoundAndValid() || this.boundBlockState == null || this.boundBlockState.isSignalSource())
+            return;
+        if(this.inputSignalChanged && RedstoneForwarding.areNeighborsLoaded((ServerWorld)this.level, this.worldPosition)){
+            this.inputSignalChanged = false;
+            this.inputSignal = this.level.getBestNeighborSignal(this.worldPosition);
+        }
+        if(this.inputSignal > 0)
+            RedstoneForwarding.offer(this.boundDimension, this.boundPos, this.inputSignal);
+    }
+
+    public void markInputSignalChanged(){
+        this.inputSignalChanged = true;
     }
 
     private boolean isValidBlock(BlockState state){
