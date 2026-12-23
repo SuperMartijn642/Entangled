@@ -10,6 +10,8 @@ import com.supermartijn642.core.registry.RegistrationHandler;
 import com.supermartijn642.core.registry.RegistryEntryAcceptor;
 import com.supermartijn642.entangled.generators.*;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import org.slf4j.Logger;
 
 /**
@@ -28,6 +30,9 @@ public class Entangled implements ModInitializer {
 
     @Override
     public void onInitialize(){
+        ServerTickEvents.END_SERVER_TICK.register(RedstoneForwarding::endTick);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> RedstoneForwarding.clear());
+
         register();
         registerGenerators();
     }
