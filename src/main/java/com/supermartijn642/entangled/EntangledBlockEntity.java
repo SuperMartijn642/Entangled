@@ -50,6 +50,8 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
     private final int[] redstoneSignal = new int[]{0, 0, 0, 0, 0, 0};
     private final int[] directRedstoneSignal = new int[]{0, 0, 0, 0, 0, 0};
     private int analogOutputSignal = -1;
+    // Surrounding blocks get updated in the next tick, as the bound block data may be updated in the middle of another mod's capability query
+    private boolean boundDataChanged = false;
     // Make sure we don't get in infinite loop when entangled blocks are linked to each other
     private int callDepth = 0;
     /**
@@ -73,7 +75,6 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         if(chunkSource instanceof ServerChunkCache && ((ServerChunkCache)chunkSource).mainThread != Thread.currentThread())
             return;
 
-        boolean sendUpdate = false;
         if(forceLoad || chunkSource.getChunkNow(SectionPos.blockToSectionCoord(this.boundPos.getX()), SectionPos.blockToSectionCoord(this.boundPos.getZ())) != null){
             // Get the block and entity
             BlockState state = level.getBlockState(this.boundPos);
@@ -100,18 +101,12 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
                 this.analogOutputSignal = analogOutputSignal;
                 if(!this.level.isClientSide)
                     this.valid = this.isValidBlock(state);
-                sendUpdate = true;
+                this.boundDataChanged = true;
             }
         }else{
             // If the chunk is not available, just check if the entity is still valid
             if(this.boundBlockEntity != null && this.boundBlockEntity.isRemoved())
                 this.boundBlockEntity = null;
-        }
-
-        // Update the surrounding blocks
-        if(sendUpdate){
-            this.updateStateAndNeighbors();
-            this.dataChanged();
         }
     }
 
@@ -119,6 +114,12 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
     public void update(){
         boolean forceLoad = !this.level.isClientSide && this.boundBlockState == null;
         this.updateBoundBlockData(forceLoad);
+        // Update the surrounding blocks
+        if(this.boundDataChanged){
+            this.boundDataChanged = false;
+            this.updateStateAndNeighbors();
+            this.dataChanged();
+        }
         if(!this.level.isClientSide)
             this.checkQueriedCapabilities();
         if(!this.level.isClientSide && this.revalidate){
@@ -167,7 +168,8 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         if(this.isBoundAndValid() && this.callDepth < 10){
             if(this.boundBlockEntity == null ? this.boundBlockState == null || this.boundBlockState.hasBlockEntity() : this.boundBlockEntity.isRemoved())
                 this.updateBoundBlockData(false);
-            if(this.boundBlockEntity != null && !this.boundBlockEntity.isRemoved()){
+            // Updating the data may have made the bound block invalid
+            if(this.isBoundAndValid() && this.boundBlockEntity != null && !this.boundBlockEntity.isRemoved()){
                 this.callDepth++;
                 LazyOptional<T> value = this.boundBlockEntity.getCapability(capability);
                 this.callDepth--;
@@ -185,7 +187,8 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         if(this.isBoundAndValid() && this.callDepth < 10){
             if(this.boundBlockEntity == null ? this.boundBlockState == null || this.boundBlockState.hasBlockEntity() : this.boundBlockEntity.isRemoved())
                 this.updateBoundBlockData(false);
-            if(this.boundBlockEntity != null && !this.boundBlockEntity.isRemoved()){
+            // Updating the data may have made the bound block invalid
+            if(this.isBoundAndValid() && this.boundBlockEntity != null && !this.boundBlockEntity.isRemoved()){
                 this.callDepth++;
                 LazyOptional<T> value = this.boundBlockEntity.getCapability(capability, facing);
                 this.callDepth--;
@@ -238,6 +241,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         Arrays.fill(this.directRedstoneSignal, 0);
         this.analogOutputSignal = 0;
         this.queriedCapabilities.clear();
+        this.boundDataChanged = false;
         this.updateStateAndNeighbors();
         this.dataChanged();
     }
@@ -250,6 +254,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         this.boundBlockState = null;
         this.boundBlockEntity = null;
         this.queriedCapabilities.clear();
+        this.boundDataChanged = false;
         this.updateStateAndNeighbors();
         this.dataChanged();
     }
