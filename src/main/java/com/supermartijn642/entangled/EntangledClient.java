@@ -54,8 +54,7 @@ public class EntangledClient implements ClientModInitializer {
 
                 e.getPoseStack().pushPose();
                 Vec3 camera = RenderUtils.getCameraPosition();
-                e.getPoseStack().translate(-camera.x, -camera.y, -camera.z);
-                e.getPoseStack().translate(pos.getX(), pos.getY(), pos.getZ());
+                e.getPoseStack().translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                 RenderUtils.renderShape(e.getPoseStack(), world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, false);
                 RenderUtils.renderShapeSides(e.getPoseStack(), world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
@@ -69,8 +68,7 @@ public class EntangledClient implements ClientModInitializer {
 
                 e.getPoseStack().pushPose();
                 Vec3 camera = RenderUtils.getCameraPosition();
-                e.getPoseStack().translate(-camera.x, -camera.y, -camera.z);
-                e.getPoseStack().translate(pos.getX(), pos.getY(), pos.getZ());
+                e.getPoseStack().translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                 RenderUtils.renderShape(e.getPoseStack(), world.getBlockState(pos).getOcclusionShape(world, pos), 235 / 255f, 210 / 255f, 52 / 255f, false);
                 RenderUtils.renderShapeSides(e.getPoseStack(), world.getBlockState(pos).getOcclusionShape(world, pos), 235 / 255f, 210 / 255f, 52 / 255f, 30 / 255f, false);
@@ -91,8 +89,7 @@ public class EntangledClient implements ClientModInitializer {
 
             renderContext.matrixStack().pushPose();
             Vec3 camera = RenderUtils.getCameraPosition();
-            renderContext.matrixStack().translate(-camera.x, -camera.y, -camera.z);
-            renderContext.matrixStack().translate(pos.getX(), pos.getY(), pos.getZ());
+            renderContext.matrixStack().translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
             RenderUtils.renderShape(renderContext.matrixStack(), world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, false);
             RenderUtils.renderShapeSides(renderContext.matrixStack(), world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
