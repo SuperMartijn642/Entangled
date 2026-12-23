@@ -13,6 +13,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -129,6 +130,17 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
             }
             this.revalidate = false;
         }
+        if(!this.level.isClientSide && EntangledConfig.forwardRedstone.get())
+            this.forwardRedstoneSignal();
+    }
+
+    private void forwardRedstoneSignal(){
+        if(!this.isBoundAndValid() || this.boundBlockState == null || this.boundBlockState.isSignalSource()
+            || !RedstoneForwarding.areNeighborsLoaded((ServerLevel)this.level, this.worldPosition))
+            return;
+        int signal = this.level.getBestNeighborSignal(this.worldPosition);
+        if(signal > 0)
+            RedstoneForwarding.offer(this.boundDimension, this.boundPos, signal);
     }
 
     private boolean isValidBlock(BlockState state){

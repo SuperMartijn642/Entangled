@@ -16,6 +16,7 @@ public class EntangledConfig {
     public static final Supplier<Boolean> allowDimensional;
     public static final Supplier<Integer> maxDistance;
     public static final Supplier<Boolean> useWhitelist;
+    public static final Supplier<Boolean> forwardRedstone;
 
     static {
         IConfigBuilder builder = ConfigBuilders.newTomlConfig("entangled", null, false);
@@ -39,6 +40,9 @@ public class EntangledConfig {
         useWhitelist = builder
             .comment("Should the `entangled:invalid_targets` tag be treated as a whitelist rather than a blacklist? If true, entangled blocks can only be bound to blocks in the tag.")
             .define("useWhitelist", false);
+        forwardRedstone = builder
+            .comment("Should powered entangled blocks also power the block they are bound to? Blocks which emit a redstone signal themselves, like redstone dust, levers, or other entangled blocks, are skipped. Only works whilst the entangled block is loaded.")
+            .define("forwardRedstone", false);
         builder.pop();
         builder.build();
     }
