@@ -1,4 +1,4 @@
-// this.cache.versionId	2026-12-23T00:48:57.440246	Core Lib Generators
+// this.cache.versionId	2026-12-23T18:06:01.9419285	Core Lib Generators
 304967c3bd2249b12e7a926ed54ac9cf2dcae8ad data\entangled\loot_tables\blocks\block.json
 44109d54ae635f86fd1aa98de23cb927ae7d041c data\entangled\recipes\item.json
 6f92a0e885c6e26f030ecaf3ac244366fc10096c assets\entangled\models\item\block.json
@@ -12,6 +12,6 @@ a4757ef9e6a3e8191d9296da402c2d7f37b92611 assets\entangled\lang\en_us.json
 13dca7aaab4760806aaef98a2139800d4d8b52fb data\entangled\recipes\block.json
 769b1c358ac225e266e6c77130bac04f67e53bdb assets\entangled\models\item\item.json
 8a23702b05296c8af5014d6aa6e9265ded85c7d9 data\entangled\tags\blocks\render_blacklist.json
-07b17197274e26d9aa09324ddc2b3171872b86ef assets\entangled\blockstates\block.json
+6fdf0b8a57c021c937da81d7cd0de39a59b09faf assets\entangled\blockstates\block.json
 de19abd6f5d7148b13dc4e02d1c694c7bc2950fb assets\minecraft\atlases\blocks.json
 fe2b502274146167a0cd2a38d7a7d7cca925fdf1 data\entangled\advancements\recipes\misc\item.json
