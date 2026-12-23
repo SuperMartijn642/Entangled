@@ -54,8 +54,7 @@ public class EntangledClient {
 
                     GlStateManager.pushMatrix();
                     Vec3d camera = RenderUtils.getCameraPosition();
-                    GlStateManager.translated(-camera.x, -camera.y, -camera.z);
-                    GlStateManager.translated(pos.getX(), pos.getY(), pos.getZ());
+                    GlStateManager.translated(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                     RenderUtils.renderShape(world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, false);
                     RenderUtils.renderShapeSides(world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
@@ -69,8 +68,7 @@ public class EntangledClient {
 
                     GlStateManager.pushMatrix();
                     Vec3d camera = RenderUtils.getCameraPosition();
-                    GlStateManager.translated(-camera.x, -camera.y, -camera.z);
-                    GlStateManager.translated(pos.getX(), pos.getY(), pos.getZ());
+                    GlStateManager.translated(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                     RenderUtils.renderShape(world.getBlockState(pos).getOcclusionShape(world, pos), 235 / 255f, 210 / 255f, 52 / 255f, false);
                     RenderUtils.renderShapeSides(world.getBlockState(pos).getOcclusionShape(world, pos), 235 / 255f, 210 / 255f, 52 / 255f, 30 / 255f, false);
@@ -92,8 +90,7 @@ public class EntangledClient {
 
                 GlStateManager.pushMatrix();
                 Vec3d camera = RenderUtils.getCameraPosition();
-                GlStateManager.translated(-camera.x, -camera.y, -camera.z);
-                GlStateManager.translated(pos.getX(), pos.getY(), pos.getZ());
+                GlStateManager.translated(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                 RenderUtils.renderShape(world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, false);
                 RenderUtils.renderShapeSides(world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
