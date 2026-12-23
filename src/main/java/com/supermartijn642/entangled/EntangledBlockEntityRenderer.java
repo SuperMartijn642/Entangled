@@ -106,7 +106,7 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
                 RandomSource random = context.randomSource(boundState.getSeed(boundPos));
                 model.emitQuads(emitter, boundLevel, boundPos, boundState, random, _ -> false);
             }catch(Exception e){
-                ERRORED_BLOCK_STATES.add(state.boundBlock);
+                ERRORED_BLOCK_STATES.add(boundState);
                 Entangled.LOGGER.error("Encountered an exception whilst rendering block '{}'! Please report to Entangled!", boundState, e);
             }
 
@@ -194,7 +194,6 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
     public static class State {
 
         public boolean isBound;
-        public BlockState boundBlock;
         public boolean renderBlock;
         public final BlockModelRenderState boundBlockRenderState = new BlockModelRenderState();
         public AABB boundBlockBounds;
