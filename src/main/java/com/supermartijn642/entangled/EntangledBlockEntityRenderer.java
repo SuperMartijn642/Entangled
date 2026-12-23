@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -141,9 +140,8 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
         // Render block
         if(state.boundBlock != null){
             try{
-                ModelFeatureRenderer.CrumblingOverlay breakingOverlay = context.breakingOverlay();
                 if(state.boundEntityRenderer == null)
-                    output.submitBlock(poseStack, state.boundBlock, context.packedLight(), breakingOverlay == null ? OverlayTexture.NO_OVERLAY : breakingOverlay.progress(), 0, EmptyBlockAndTintGetter.INSTANCE, state.boundPos);
+                    output.submitBlock(poseStack, state.boundBlock, context.packedLight(), OverlayTexture.NO_OVERLAY, 0, EmptyBlockAndTintGetter.INSTANCE, state.boundPos);
                 else{
                     BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(state.boundBlock);
                     output.submitBlockStateModel(
@@ -154,7 +152,7 @@ public class EntangledBlockEntityRenderer implements CustomBlockEntityRenderer<E
                         ARGB.greenFloat(state.boundBlockTinting),
                         ARGB.blueFloat(state.boundBlockTinting),
                         context.packedLight(),
-                        breakingOverlay == null ? OverlayTexture.NO_OVERLAY : breakingOverlay.progress(),
+                        OverlayTexture.NO_OVERLAY,
                         0,
                         EmptyBlockAndTintGetter.INSTANCE,
                         state.boundPos,
