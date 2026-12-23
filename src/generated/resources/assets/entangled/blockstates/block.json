@@ -1,13 +1,13 @@
 {
   "variants": {
-    "state=unbound": {
-      "model": "entangled:unbound"
+    "state=bound_invalid": {
+      "model": "entangled:bound_invalid"
     },
     "state=bound_valid": {
       "model": "entangled:bound"
     },
-    "state=bound_invalid": {
-      "model": "entangled:bound_invalid"
+    "state=unbound": {
+      "model": "entangled:unbound"
     }
   }
 }

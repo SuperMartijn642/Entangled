@@ -10,5 +10,5 @@ a4757ef9e6a3e8191d9296da402c2d7f37b92611 assets\entangled\lang\en_us.json
 1dbaaebb30e8f279f0f757f3a7a254893b4575a3 data\minecraft\tags\blocks\mineable\pickaxe.json
 769b1c358ac225e266e6c77130bac04f67e53bdb assets\entangled\models\item\item.json
 e5e27762ee0c7aecbf2d31c9594a7dbb609e7893 data\entangled\tags\blocks\render_blacklist.json
-22daa536f1991da31aad570b3224299105178e67 assets\entangled\blockstates\block.json
+cb5c928082ac9f786fc0862dba69be10c7f3ec78 assets\entangled\blockstates\block.json
 5393ddcaadbf5a5e34451f4426547c0f0017ec1d assets\entangled\advancements\recipes\misc\item.json
