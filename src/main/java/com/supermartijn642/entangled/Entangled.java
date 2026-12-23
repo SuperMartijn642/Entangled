@@ -11,9 +11,13 @@ import com.supermartijn642.core.registry.RegistryEntryAcceptor;
 import com.supermartijn642.entangled.generators.*;
 import com.supermartijn642.entangled.integration.TheOneProbePlugin;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.server.FMLServerStoppedEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.Logger;
 
 @Mod("entangled")
@@ -30,6 +34,11 @@ public class Entangled {
 
     public Entangled(){
         FMLJavaModLoadingContext.get().getModEventBus().addListener(TheOneProbePlugin::interModEnqueue);
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
+            if(e.phase == TickEvent.Phase.END)
+                RedstoneForwarding.endTick(ServerLifecycleHooks.getCurrentServer());
+        });
+        MinecraftForge.EVENT_BUS.addListener((FMLServerStoppedEvent e) -> RedstoneForwarding.clear());
 
         register();
         DistExecutor.runWhenOn(Dist.CLIENT, () -> EntangledClient::register);
