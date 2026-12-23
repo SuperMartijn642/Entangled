@@ -10,6 +10,9 @@ import com.supermartijn642.core.registry.RegistrationHandler;
 import com.supermartijn642.core.registry.RegistryEntryAcceptor;
 import com.supermartijn642.entangled.generators.*;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
@@ -27,6 +30,12 @@ public class Entangled {
     public static EntangledBinderItem item;
 
     public Entangled(){
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
+            if(e.phase == TickEvent.Phase.END)
+                RedstoneForwarding.endTick(e.getServer());
+        });
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> RedstoneForwarding.clear());
+
         register();
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> EntangledClient::register);
         registerGenerators();
