@@ -17,7 +17,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Created 3/16/2020 by SuperMartijn642
@@ -27,7 +30,7 @@ public class EntangledClient implements ClientModInitializer {
     @Override
     public void onInitializeClient(){
         RenderWorldEvent.EVENT.register(EntangledClient::onDrawPlayerEvent);
-        WorldRenderEvents.BLOCK_OUTLINE.register(EntangledClient::onBlockHighlight);
+        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(EntangledClient::onBlockHighlight);
 
         register();
     }
@@ -81,12 +84,12 @@ public class EntangledClient implements ClientModInitializer {
         }
     }
 
-    public static boolean onBlockHighlight(WorldRenderContext renderContext, WorldRenderContext.BlockOutlineContext blockOutlineContext){
-        if(blockOutlineContext.blockPos() == null || !EntangledConfig.renderBlockHighlight.get())
+    public static boolean onBlockHighlight(WorldRenderContext renderContext, HitResult hitResult){
+        if(!renderContext.blockOutlines() || hitResult == null || hitResult.getType() != HitResult.Type.BLOCK || !EntangledConfig.renderBlockHighlight.get())
             return true;
 
         Level world = Minecraft.getInstance().level;
-        BlockEntity tile = world.getBlockEntity(blockOutlineContext.blockPos());
+        BlockEntity tile = world.getBlockEntity(((BlockHitResult)hitResult).getBlockPos());
         if(tile instanceof EntangledBlockEntity && ((EntangledBlockEntity)tile).isBound() && ((EntangledBlockEntity)tile).getBoundDimensionIdentifier() == world.dimension()){
             BlockPos pos = ((EntangledBlockEntity)tile).getBoundBlockPos();
 
@@ -95,9 +98,10 @@ public class EntangledClient implements ClientModInitializer {
             renderContext.matrixStack().translate(-camera.x, -camera.y, -camera.z);
             renderContext.matrixStack().translate(pos.getX(), pos.getY(), pos.getZ());
 
-//            RenderUtils.renderShape(renderContext.matrixStack(), world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, false);
-//            RenderUtils.renderShapeSides(renderContext.matrixStack(), world.getBlockState(pos).getOcclusionShape(world, pos), 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
-// TODO
+            VoxelShape shape = world.getBlockState(pos).getOcclusionShape(world, pos);
+            RenderUtils.renderShape(renderContext.matrixStack(), shape, 86 / 255f, 0 / 255f, 156 / 255f, false);
+            RenderUtils.renderShapeSides(renderContext.matrixStack(), shape, 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
+
             renderContext.matrixStack().popPose();
         }
 
