@@ -1,3 +1,15 @@
+### Entangled 1.4.0
+- Entangled blocks now pass redstone signals to the bound block, can be disabled in the config
+- Fixed items getting lost or duplicated when the bound block's chunk is unloaded
+- Fixed Hwyla and The One Probe not showing modded dimensions correctly for entangled blocks
+- Fixed Russian tooltips showing placeholders instead of values
+- Fixed block and item names not being translated in German, Dutch, Korean, and Brazilian Portuguese
+- Fixed possible crash when other mods access an entangled block right after it is loaded
+- Fixed invalid blocks sometimes still being accessible through entangled blocks
+- Fixed crash when the block inside an entangled block fails to render
+- Fixed missing Korean and Brazilian Portuguese translations
+- Fixed incorrect Brazilian Portuguese messages when binding and unbinding entangled blocks
+
 ### Entangled 1.3.22
 - Added French translations (thanks to programgames!)
 - Updated mod icon
