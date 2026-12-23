@@ -65,8 +65,7 @@ public class EntangledClient implements ClientModInitializer {
 
                 e.getPoseStack().pushPose();
                 Vec3 camera = RenderUtils.getCameraPosition();
-                e.getPoseStack().translate(-camera.x, -camera.y, -camera.z);
-                e.getPoseStack().translate(pos.getX(), pos.getY(), pos.getZ());
+                e.getPoseStack().translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                 VoxelShape shape = world.getBlockState(pos).getShape(world, pos);
                 RenderUtils.renderShape(e.getPoseStack(), shape, 86 / 255f, 0 / 255f, 156 / 255f, false);
@@ -81,8 +80,7 @@ public class EntangledClient implements ClientModInitializer {
 
                 e.getPoseStack().pushPose();
                 Vec3 camera = RenderUtils.getCameraPosition();
-                e.getPoseStack().translate(-camera.x, -camera.y, -camera.z);
-                e.getPoseStack().translate(pos.getX(), pos.getY(), pos.getZ());
+                e.getPoseStack().translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                 VoxelShape shape = world.getBlockState(pos).getShape(world, pos);
                 RenderUtils.renderShape(e.getPoseStack(), shape, 235 / 255f, 210 / 255f, 52 / 255f, false);
@@ -127,8 +125,7 @@ public class EntangledClient implements ClientModInitializer {
 
         POSE_STACK.pushPose();
         Vec3 playerPos = context.worldState().cameraRenderState.pos;
-        POSE_STACK.translate(-playerPos.x, -playerPos.y, -playerPos.z);
-        POSE_STACK.translate(state.pos.getX(), state.pos.getY(), state.pos.getZ());
+        POSE_STACK.translate(state.pos.getX() - playerPos.x, state.pos.getY() - playerPos.y, state.pos.getZ() - playerPos.z);
 
         RenderUtils.renderShape(POSE_STACK, state.shape, 86 / 255f, 0 / 255f, 156 / 255f, false);
         RenderUtils.renderShapeSides(POSE_STACK, state.shape, 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
