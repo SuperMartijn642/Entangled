@@ -13,6 +13,9 @@ import com.supermartijn642.entangled.integration.TheOneProbePlugin;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 @Mod("entangled")
@@ -30,6 +33,8 @@ public class Entangled {
     public Entangled(IEventBus eventBus){
         eventBus.addListener(TheOneProbePlugin::interModEnqueue);
         eventBus.addListener(EventPriority.LOWEST, EntangledBlockApiProviders::registerApiProviders);
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> RedstoneForwarding.endTick(e.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> RedstoneForwarding.clear());
 
         register();
         if(CommonUtils.getEnvironmentSide().isClient())
