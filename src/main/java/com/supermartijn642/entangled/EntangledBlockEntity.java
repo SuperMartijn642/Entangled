@@ -54,6 +54,11 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
     private int analogOutputSignal = -1;
     // Surrounding blocks get updated in the next tick, as the bound block data may be updated in the middle of another mod's capability query
     private boolean boundDataChanged = false;
+    /**
+     * Last read redstone signal from the neighbors, only read again when a neighbor changed
+     */
+    private int inputSignal = 0;
+    private boolean inputSignalChanged = true;
     // Make sure we don't get in infinite loop when entangled blocks are linked to each other
     private int callDepth = 0;
     /**
@@ -136,12 +141,18 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
     }
 
     private void forwardRedstoneSignal(){
-        if(!this.isBoundAndValid() || this.boundBlockState == null || this.boundBlockState.isSignalSource()
-            || !RedstoneForwarding.areNeighborsLoaded((ServerLevel)this.level, this.worldPosition))
+        if(!this.isBoundAndValid() || this.boundBlockState == null || this.boundBlockState.isSignalSource())
             return;
-        int signal = this.level.getBestNeighborSignal(this.worldPosition);
-        if(signal > 0)
-            RedstoneForwarding.offer(this.boundDimension, this.boundPos, signal);
+        if(this.inputSignalChanged && RedstoneForwarding.areNeighborsLoaded((ServerLevel)this.level, this.worldPosition)){
+            this.inputSignalChanged = false;
+            this.inputSignal = this.level.getBestNeighborSignal(this.worldPosition);
+        }
+        if(this.inputSignal > 0)
+            RedstoneForwarding.offer(this.boundDimension, this.boundPos, this.inputSignal);
+    }
+
+    public void markInputSignalChanged(){
+        this.inputSignalChanged = true;
     }
 
     private boolean isValidBlock(BlockState state){

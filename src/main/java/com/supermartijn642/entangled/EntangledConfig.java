@@ -42,7 +42,7 @@ public class EntangledConfig {
             .define("useWhitelist", false);
         forwardRedstone = builder
             .comment("Should powered entangled blocks also power the block they are bound to? Blocks which emit a redstone signal themselves, like redstone dust, levers, or other entangled blocks, are skipped. Only works whilst the entangled block is loaded.")
-            .define("forwardRedstone", false);
+            .define("forwardRedstone", true);
         builder.pop();
         builder.build();
     }
