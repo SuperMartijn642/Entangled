@@ -17,7 +17,10 @@
   "entangled.entangled_binder.info.target.known": "Vinculado a %1$s em %5$s em (%2$d, %3$d, %4$d)",
   "entangled.entangled_binder.select": "Bloco selecionado!",
   "entangled.entangled_binder.clear": "Conexão limpa!",
+  "entangled.entangled_binder.unknown_dimension": "O aglutinante está vinculado a uma dimensão desconhecida '%s'!",
   "entangled.waila.bound_same_dimension": "Vinculado a %1$s em (%2$d, %3$d, %4$d)",
-  "entangled.waila.bound_other_dimension": "Vinculado a %1$s no %5$s at (%2$d, %3$d, %4$d)",
-  "entangled.waila.unbound": "Não vinculado"
+  "entangled.waila.bound_other_dimension": "Vinculado a %1$s no %5$s em (%2$d, %3$d, %4$d)",
+  "entangled.waila.unbound": "Não vinculado",
+  "entangled.waila.invalid_block": "Bloco inválido '%s'!",
+  "config.jade.plugin_entangled.entangled_block_component": "Bloco Emaranhado"
 }
