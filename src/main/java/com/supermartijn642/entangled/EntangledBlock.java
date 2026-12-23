@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -188,6 +189,16 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
     public int getDirectSignal(BlockState state, BlockGetter world, BlockPos pos, Direction direction){
         BlockEntity entity = world.getBlockEntity(pos);
         return entity instanceof EntangledBlockEntity ? ((EntangledBlockEntity)entity).getDirectRedstoneSignal(direction) : 0;
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, Orientation orientation, boolean isMoving){
+        super.neighborChanged(state, level, pos, block, orientation, isMoving);
+        if(!level.isClientSide){
+            BlockEntity entity = level.getBlockEntity(pos);
+            if(entity instanceof EntangledBlockEntity)
+                ((EntangledBlockEntity)entity).markInputSignalChanged();
+        }
     }
 
     public enum State implements StringRepresentable {
