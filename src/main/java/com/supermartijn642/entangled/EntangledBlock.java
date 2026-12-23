@@ -80,7 +80,7 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
                         ((EntangledBlockEntity)entity).bind(targetPos, targetDimension);
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_block.bind").color(TextFormatting.YELLOW).get(), true);
                     }else if(CommonUtils.getLevel(RegistryKey.create(Registry.DIMENSION_REGISTRY, targetDimension)) == null)
-                        player.displayClientMessage(TextComponents.translation("entangled.entangled_binder.unknown_dimension", targetDimension).color(TextFormatting.RED).get(), true);
+                        player.displayClientMessage(TextComponents.translation("entangled.entangled_binder.unknown_dimension", targetDimension.toString()).color(TextFormatting.RED).get(), true);
                     else if(!level.dimension().location().equals(targetDimension) && !EntangledConfig.allowDimensional.get())
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_block.wrong_dimension").color(TextFormatting.RED).get(), true);
                     else if(pos.equals(targetPos))
@@ -144,7 +144,7 @@ public class EntangledBlock extends BaseBlock implements EntityHoldingBlock {
                 PlayerEntity player = context.getPlayer();
                 if(player != null){
                     if(!isClientSide && CommonUtils.getLevel(RegistryKey.create(Registry.DIMENSION_REGISTRY, targetDimension)) == null)
-                        player.displayClientMessage(TextComponents.translation("entangled.entangled_binder.unknown_dimension", targetDimension).color(TextFormatting.RED).get(), true);
+                        player.displayClientMessage(TextComponents.translation("entangled.entangled_binder.unknown_dimension", targetDimension.toString()).color(TextFormatting.RED).get(), true);
                     else if(!placeDimension.equals(targetDimension) && !EntangledConfig.allowDimensional.get())
                         player.displayClientMessage(TextComponents.translation("entangled.entangled_block.wrong_dimension").color(TextFormatting.RED).get(), true);
                     else if(placePos.equals(targetPos))
