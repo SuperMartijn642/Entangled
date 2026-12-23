@@ -58,8 +58,7 @@ public class EntangledClient {
                 e.submitFeatures((poseStack, output) -> {
                     poseStack.pushPose();
                     Vec3 camera = RenderUtils.getCameraPosition();
-                    poseStack.translate(-camera.x, -camera.y, -camera.z);
-                    poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
+                    poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                     RenderUtils.submitShape(output, poseStack, shape, 86 / 255f, 0 / 255f, 156 / 255f, 1, false);
                     RenderUtils.submitShapeSides(output, poseStack, shape, 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
@@ -75,8 +74,7 @@ public class EntangledClient {
                 e.submitFeatures((poseStack, output) -> {
                     poseStack.pushPose();
                     Vec3 camera = RenderUtils.getCameraPosition();
-                    poseStack.translate(-camera.x, -camera.y, -camera.z);
-                    poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
+                    poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
 
                     RenderUtils.submitShape(output, poseStack, shape, 235 / 255f, 210 / 255f, 52 / 255f, 1, false);
                     RenderUtils.submitShapeSides(output, poseStack, shape, 235 / 255f, 210 / 255f, 52 / 255f, 30 / 255f, false);
@@ -120,8 +118,7 @@ public class EntangledClient {
 
         POSE_STACK.pushPose();
         Vec3 playerPos = levelRenderState.cameraRenderState.pos;
-        POSE_STACK.translate(-playerPos.x, -playerPos.y, -playerPos.z);
-        POSE_STACK.translate(state.pos.getX(), state.pos.getY(), state.pos.getZ());
+        POSE_STACK.translate(state.pos.getX() - playerPos.x, state.pos.getY() - playerPos.y, state.pos.getZ() - playerPos.z);
 
         RenderUtils.submitShape(output, POSE_STACK, state.shape, 86 / 255f, 0 / 255f, 156 / 255f, 1, false);
         RenderUtils.submitShapeSides(output, POSE_STACK, state.shape, 86 / 255f, 0 / 255f, 156 / 255f, 30 / 255f, false);
