@@ -9,6 +9,8 @@ import com.supermartijn642.core.registry.GeneratorRegistrationHandler;
 import com.supermartijn642.core.registry.RegistrationHandler;
 import com.supermartijn642.core.registry.RegistryEntryAcceptor;
 import com.supermartijn642.entangled.generators.*;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
 
@@ -25,6 +27,9 @@ public class Entangled {
     public static EntangledBinderItem item;
 
     public Entangled(){
+        TickEvent.ServerTickEvent.Post.BUS.addListener(e -> RedstoneForwarding.endTick(e.server()));
+        ServerStoppedEvent.BUS.addListener(e -> RedstoneForwarding.clear());
+
         register();
         if(CommonUtils.getEnvironmentSide().isClient())
             EntangledClient.register();
