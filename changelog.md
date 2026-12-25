@@ -1,3 +1,6 @@
+### Entangled 1.4.1
+- Fixed redstone signals from some other mods not working when Entangled is installed
+
 ### Entangled 1.4.0
 - Entangled blocks now pass redstone signals to the bound block, can be disabled in the config
 - Fixed mod accepting Minecraft 1.21.11
