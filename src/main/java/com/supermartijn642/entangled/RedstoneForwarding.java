@@ -7,6 +7,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
@@ -17,6 +18,10 @@ public class RedstoneForwarding {
     private static final Map<ResourceKey<Level>,Long2ObjectOpenHashMap<Target>> TARGETS = new HashMap<>();
     private static final List<Target> UPDATES = new ArrayList<>();
     private static long lastGameTime = -1;
+    /**
+     * Number of ongoing reads which should not include forwarded signals, only used on the server thread
+     */
+    private static int suppressed = 0;
 
     /**
      * Powers the block at the given position until the end of the next tick. Must be called again every tick to keep the block powered.
@@ -33,7 +38,7 @@ public class RedstoneForwarding {
     }
 
     public static int getSignal(ServerLevel level, BlockPos pos, Direction side){
-        if(TARGETS.isEmpty() || !level.getServer().isSameThread())
+        if(TARGETS.isEmpty() || !level.getServer().isSameThread() || suppressed > 0)
             return 0;
         Long2ObjectOpenHashMap<Target> targets = TARGETS.get(level.dimension());
         if(targets == null)
@@ -43,7 +48,26 @@ public class RedstoneForwarding {
         return target == null ? 0 : target.signal;
     }
 
+    /**
+     * Leaves forwarded signals out of {@link #getSignal(ServerLevel, BlockPos, Direction)} until {@link #release(BlockGetter)} is called. Calls may be nested.
+     */
+    public static void suppress(BlockGetter level){
+        if(!TARGETS.isEmpty() && isOnServerThread(level))
+            suppressed++;
+    }
+
+    public static void release(BlockGetter level){
+        if(suppressed > 0 && isOnServerThread(level))
+            suppressed--;
+    }
+
+    private static boolean isOnServerThread(BlockGetter level){
+        return level instanceof ServerLevel serverLevel && serverLevel.getServer().isSameThread();
+    }
+
     public static void endTick(MinecraftServer server){
+        // An exception in another mod's block may have skipped a release
+        suppressed = 0;
         if(TARGETS.isEmpty())
             return;
         // Block entities don't get ticked whilst the game is frozen, so keep the signals as they are
@@ -107,6 +131,7 @@ public class RedstoneForwarding {
     public static void clear(){
         TARGETS.clear();
         UPDATES.clear();
+        suppressed = 0;
         lastGameTime = -1;
     }
 
