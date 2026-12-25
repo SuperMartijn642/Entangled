@@ -110,7 +110,7 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
                 state.getAnalogOutputSignal(level, this.boundPos) : 0;
             boolean signalChanged = false;
             for(Direction direction : Direction.values()){
-                int redstoneSignal = state.getSignal(level, this.boundPos, direction);
+                int redstoneSignal = this.readBoundSignal(level, state, direction);
                 int directRedstoneSignal = state.getDirectSignal(level, this.boundPos, direction);
                 if(redstoneSignal != this.redstoneSignal[direction.get3DDataValue()]
                     || directRedstoneSignal != this.directRedstoneSignal[direction.get3DDataValue()]){
@@ -277,13 +277,23 @@ public class EntangledBlockEntity extends BaseBlockEntity implements TickableBlo
         return level != null && level.isLoaded(this.boundPos);
     }
 
+    // Signals forwarded to blocks next to the bound block are not part of the bound block's own signal
+    private int readBoundSignal(Level level, BlockState state, Direction side){
+        RedstoneForwarding.suppress(level);
+        try{
+            return state.getSignal(level, this.boundPos, side);
+        }finally{
+            RedstoneForwarding.release(level);
+        }
+    }
+
     public int getRedstoneSignal(Direction side){
         if(!this.isBoundAndValid())
             return 0;
         if(this.isTargetLoaded() && this.callDepth < 10){
             this.callDepth++;
             Level level = this.getBoundDimension();
-            this.redstoneSignal[side.get3DDataValue()] = level.getBlockState(this.boundPos).getSignal(level, this.boundPos, side);
+            this.redstoneSignal[side.get3DDataValue()] = this.readBoundSignal(level, level.getBlockState(this.boundPos), side);
             this.callDepth--;
             return Math.max(this.redstoneSignal[side.get3DDataValue()], 0);
         }
